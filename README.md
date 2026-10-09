@@ -88,3 +88,7 @@ Specialized tool for safely removing motor brush caps on brushed DC motors for m
 - Specifically designed for Enviromower 24 volt Brushed DC motor 
 - Can be modified for similar brushed DC motor applications
 
+## Other things
+
+- [Brackets for mounting JK BMS (JK-BD6A24S-10PD)](./Electronics%20Protective%20Cases/JKBMS/)
+
