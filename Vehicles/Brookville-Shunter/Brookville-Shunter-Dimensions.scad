@@ -24,16 +24,16 @@ function tolerance() =
     0;
 
 // nose
-noseWidth = 1200 / modelScale();
-noseLength = 1090 / modelScale();
-noseHeightCenter = 1070 / modelScale();
-noseHeightSides = 960 / modelScale();
+noseWidthOrig = 1200 / modelScale();
+noseLengthOrig = 1090 / modelScale();
+noseHeightCenterOrig = 1070 / modelScale();
+noseHeightSidesOrig = 960 / modelScale();
 noseCornerRadius = 120 / modelScale();
 noseApexRadius = 120 / modelScale();
 noseColor = "Yellow";
 
-noseFrontWindowWidth = noseWidth - 20 / modelScale();
-noseFrontWindowHeight = noseHeightCenter - 330 / modelScale();
+noseFrontWindowWidth = noseWidth() - 20 / modelScale();
+noseFrontWindowHeight = noseHeightCenter() - 330 / modelScale();
 noseFrontGrilleLouvreDistance = 30 / modelScale();
 noseFrontGrilleLouvreThickness = 4 / modelScale();
 noseFrontGrilleLouvreWidth = 50 / modelScale();
@@ -90,10 +90,10 @@ noseFuelInputOffsetRight = ((1200 / 2 - 70) - 340) / modelScale();
 noseFuelInputColor = "Black";
 
 // cab
-cabLength = 1730 / modelScale();
-cabWidth = 2220 / modelScale();
-cabHeightCenter = 2280 / modelScale();
-cabHeightSides = 2080 / modelScale();
+cabLengthOrig = 1730 / modelScale();
+cabWidthOrig = 2220 / modelScale();
+cabHeightCenterOrig = 2280 / modelScale();
+cabHeightSidesOrig = 2080 / modelScale();
 cabCornerRadius = 50 / modelScale();
 cabRoofOverhangFront = 19 / modelScale();
 cabRoofOverhangBack = 19 / modelScale();
@@ -156,16 +156,16 @@ chassisCornerColor = "#363632";
 chassisBoltColor = "#545558";
 chassisWidthOrig = 1600;
 chassisHeightOrig = 470;
-chassisLengthOrig = cabLength + noseLength + 30;
+chassisLengthOrig = cabLength() + noseLength() + 30;
 chassisCornerRadiusOrig = 140;
 chassisCornerLengthOrig = 255;
 chassisCornerBoltOffsetOrig = 20;
 
-chassisCornerJigThickness = 10;
-chassisCornerJigLength = 50;
-chassisCornerJigTolerance = 0.3;
+chassisCornerJigThickness = 12;
+chassisCornerJigLength = 60;
+chassisCornerJigTolerance = 0.8;
 chassisCornerJigInset = 20;
-chassisCornerJigCenterHoleDiameter = 6;
+chassisCornerJigCenterHoleDiameter = 8;
 
 chassisBoltSizeOrig = 36;
 chassisBoltThicknessOrig = 20;
@@ -203,10 +203,74 @@ hitchNotchCornerRadius = (modelSize == SCALE_FULL) ? 30 / modelScale() : 0;
 wheelHoleWidth = 380 / modelScale();
 wheelHoleHeight = 150 / modelScale();
 
+// CAB WIDTH
+function cabWidth() =
+    modelSize == SCALE_7_INCH ? 450 :
+    modelSize == SCALE_5_INCH ? cabWidthOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  cabWidthOrig * modelScale() :
+    modelSize == SCALE_25 ?  cabWidthOrig * modelScale() : 
+    cabWidthOrig;
+
+// CAB LENGTH
+function cabLength() =
+    modelSize == SCALE_7_INCH ? 350 :
+    modelSize == SCALE_5_INCH ? cabLengthOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  cabLengthOrig * modelScale() :
+    modelSize == SCALE_25 ?  cabLengthOrig * modelScale() : 
+    cabLengthOrig;
+
+// CAB HEIGHT (CENTER)
+function cabHeightCenter() =
+    modelSize == SCALE_7_INCH ? 428 :
+    modelSize == SCALE_5_INCH ? cabHeightCenterOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  cabHeightCenterOrig * modelScale() :
+    modelSize == SCALE_25 ?  cabHeightCenterOrig * modelScale() : 
+    cabHeightCenterOrig;
+
+// CAB HEIGHT (SIDES)
+function cabHeightSides() =
+    modelSize == SCALE_7_INCH ? 420 :
+    modelSize == SCALE_5_INCH ? cabHeightSidesOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  cabHeightSidesOrig * modelScale() :
+    modelSize == SCALE_25 ?  cabHeightSidesOrig * modelScale() : 
+    cabHeightSidesOrig;
+
+// NOSE WIDTH
+function noseWidth() =
+    modelSize == SCALE_7_INCH ? 260 :
+    modelSize == SCALE_5_INCH ? noseWidthOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  noseWidthOrig * modelScale() :
+    modelSize == SCALE_25 ?  noseWidthOrig * modelScale() : 
+    noseWidthOrig;
+
+// NOSE LENGTH
+function noseLength() =
+    modelSize == SCALE_7_INCH ? 220 :
+    modelSize == SCALE_5_INCH ? noseLengthOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  noseLengthOrig * modelScale() :
+    modelSize == SCALE_25 ?  noseLengthOrig * modelScale() : 
+    noseLengthOrig;
+
+// NOSE HEIGHT (CENTER)
+function noseHeightCenter() =
+    modelSize == SCALE_7_INCH ? 224 :
+    modelSize == SCALE_5_INCH ? noseHeightCenterOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  noseHeightCenterOrig * modelScale() :
+    modelSize == SCALE_25 ?  noseHeightCenterOrig * modelScale() : 
+    noseHeightCenterOrig;
+
+// NOSE HEIGHT (SIDES)
+function noseHeightSides() =
+    modelSize == SCALE_7_INCH ? 190 :
+    modelSize == SCALE_5_INCH ? noseHeightSidesOrig * modelScale() :
+    modelSize == SCALE_3D_PRINT ?  noseHeightSidesOrig * modelScale() :
+    modelSize == SCALE_25 ?  noseHeightSidesOrig * modelScale() : 
+    noseHeightSidesOrig;
+
 // CHASSIS LENGTH
 function chassisLength() =
-    modelSize == SCALE_7_INCH ? 633 :
-    modelSize == SCALE_5_INCH ? 339 :
+    modelSize == SCALE_7_INCH ? 590 :
+    modelSize == SCALE_5_INCH ? 320 :
     modelSize == SCALE_3D_PRINT ? 57 :
     modelSize == SCALE_25 ? 113 : 
     chassisLengthOrig;

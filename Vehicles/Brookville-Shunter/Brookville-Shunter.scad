@@ -88,6 +88,24 @@ printMode = PRINT_MODE_PRINTING_PLA_TOLERANCE;
 * Choose a scale size
 */
 
+
+if(false) {
+    // wheel hole gauge
+    translate([0, 162, 0])
+    cube([150, 84.7, 33.6]);
+
+    // chassis length gauge
+    translate([0, 31, 0])
+    cube([10, 528, 100]);
+
+    // chassis width gauge
+    translate([31, 0, 0])
+    cube([293, 10, 100]);
+}
+
+
+
+
 // 1:8.4 (5 inch gauge mini rail)
 // modelSize = SCALE_5_INCH;
 
@@ -115,13 +133,13 @@ showChassis =       true;
 showChassisTop =    true;
 showChassisCorners = true;
 showChassisCornerJigs = false;
+showJournalAssemblies = true;
 showWheels =        true;
 showAxles =         true;
 showAxleBearings =  true;
 showBearingCapPlate = true;
 showBearingCapBolts = true;
 showBearingCapBoltHoles = true;
-showJournalAssemblies = true;
 showPedestals =     true;
 showPedestalBoltHoles = true;
 showPedestalMountBrackets = true;
@@ -130,11 +148,11 @@ showJournalBlocks = true;
 showJournalBlockBoltHoles = true;
 showSuspensionSprings = true;
 showSuspensionSpringHoles = true;
-showCabFrame =      false;
-showNoseFrame =     false;
+showCabFrame =      false ;
+showNoseFrame =     true;
 showChassisFrame =  false;
-showFrontHitch =    true;
-showRearHitch =     true;
+showFrontHitch =    false;
+showRearHitch =     false;
 showHitchChains =   true;
 showWheels_LF = true;
 showWheels_LR = true;
@@ -144,7 +162,7 @@ showJournalAssembly_LF = true;
 showJournalAssembly_LR = true;
 showJournalAssembly_RF = true;
 showJournalAssembly_RR = true;
-showChassisCornerJig_LF = false;
+showChassisCornerJig_LF = true;
 showChassisCornerJig_LR = false;
 showChassisCornerJig_RF = false;
 showChassisCornerJig_RR = false;
@@ -172,8 +190,8 @@ frameTimberHeight = 45;
 frameTimberColor = "SaddleBrown";
 
 reportSize("Scale Factor 1:x", modelScale());
-reportSize("Overall Height", wheelDiameter()/2 + wheelFlangeHeight()*2 + chassisHeight() + cabHeightCenter);
-reportSize("Overall Width", cabWidth + cabRoofOverhangSide * 2);
+reportSize("Overall Height", wheelDiameter()/2 + wheelFlangeHeight()*2 + chassisHeight() + cabHeightCenter());
+reportSize("Overall Width", cabWidth() + cabRoofOverhangSide * 2);
 reportSize("Overall Length", chassisLength() + hitchBlockLength * 2 + hitchPointLength * 2 + hitchMountPlateThickness * 2);
 
 reportSize("Chassis Width (overall)", chassisWidth());
@@ -206,10 +224,10 @@ reportSize("Hitch Block Mount Plate Thickness", hitchMountPlateThickness);
 reportSize("Hitch Block Mount Plate Width", hitchMountPlateWidth);
 reportSize("Hitch Block Mount Plate Height", hitchMountPlateHeight);
 
-reportSize("Cab Width", cabWidth);
-reportSize("Cab Length", cabLength);
-reportSize("Cab Height Centre", cabHeightCenter);
-reportSize("Cab Height Sides", cabHeightSides);
+reportSize("Cab Width", cabWidth());
+reportSize("Cab Length", cabLength());
+reportSize("Cab Height Centre", cabHeightCenter());
+reportSize("Cab Height Sides", cabHeightSides());
 reportSize("Cab Steel Thickness", cabSteelThickness());
 
 reportSize("Cab Door Width", doorWidth);
@@ -238,10 +256,10 @@ reportSize("Cab Front-Centre Window Height", frontCenterWindowHeight);
 reportSize("Cab Front-Centre Window Offset Bottom", frontCenterWindowOffsetBottom);
 reportSize("Cab Front-Centre Window Corner Radius", frontCenterWindowCornerRadius);
 
-reportSize("Nose Width", noseWidth);
-reportSize("Nose Length", noseLength);
-reportSize("Nose Height Center", noseHeightCenter);
-reportSize("Nose Height Sides", noseHeightSides);
+reportSize("Nose Width", noseWidth());
+reportSize("Nose Length", noseLength());
+reportSize("Nose Height Center", noseHeightCenter());
+reportSize("Nose Height Sides", noseHeightSides());
 reportSize("Nose Steel Thickness", noseSteelThickness());
 
 reportSize("Nose Door Width", noseDoorWidth);
@@ -401,16 +419,16 @@ module flangedWheel(diameter, flangeHeight, flangeWidth, centerHoleDiameter)
 // draw the 2D outline shape of the cab when looking front-on
 module cabPolygon()
 {
-	archHeight = (cabHeightCenter - (cabHeightSides - cabCornerRadius));
-	cabCenterRadius = (((cabWidth / 2) * (cabWidth / 2)) / archHeight) + archHeight;
+	archHeight = (cabHeightCenter() - (cabHeightSides() - cabCornerRadius));
+	cabCenterRadius = (((cabWidth() / 2) * (cabWidth() / 2)) / archHeight) + archHeight;
 	polygon(polyRound(
 	    [
 		    [ 0, 0, 0 ],                                              // left bottom
-		    [ cabWidth, 0, 0 ],                                       // right bottom
-		    [ cabWidth, cabHeightSides, cabCornerRadius ],            // right side top
-		    [ (cabWidth / 4) * 3, cabHeightCenter, cabCenterRadius ], // roof center
-		    [ (cabWidth / 4), cabHeightCenter, cabCenterRadius ],     // roof center
-		    [ 0, cabHeightSides, cabCornerRadius ]                    // left side top
+		    [ cabWidth(), 0, 0 ],                                       // right bottom
+		    [ cabWidth(), cabHeightSides(), cabCornerRadius ],            // right side top
+		    [ (cabWidth() / 4) * 3, cabHeightCenter(), cabCenterRadius ], // roof center
+		    [ (cabWidth() / 4), cabHeightCenter(), cabCenterRadius ],     // roof center
+		    [ 0, cabHeightSides(), cabCornerRadius ]                    // left side top
 	    ],
 	    10));
 }
@@ -418,19 +436,19 @@ module cabPolygon()
 // draw the 2D outline shape of the cab roof when looking front-on
 module cabRoofPolygon()
 {
-	archHeight = (cabHeightCenter - (cabHeightSides - cabCornerRadius));
-	cabCenterRadius = (((cabWidth / 2) * (cabWidth / 2)) / archHeight) + archHeight;
-    translate([-cabRoofOverhangSide, -cabHeightSides, 0]) union(){
+	archHeight = (cabHeightCenter() - (cabHeightSides() - cabCornerRadius));
+	cabCenterRadius = (((cabWidth() / 2) * (cabWidth() / 2)) / archHeight) + archHeight;
+    translate([-cabRoofOverhangSide, -cabHeightSides(), 0]) union(){
         difference(){
             // create the cab shape with overhang sides width added
             polygon(polyRound(
                 [
                     [ 0, 0, 0 ],                                              // left bottom
-                    [ cabWidth+cabRoofOverhangSide*2, 0, 0 ],                 // right bottom
-                    [ cabWidth+cabRoofOverhangSide*2, cabHeightSides, cabCornerRadius*3 ], // right side top
-                    [ (cabWidth / 4) * 3, cabHeightCenter, cabCenterRadius ], // roof center
-                    [ (cabWidth / 4), cabHeightCenter, cabCenterRadius ],     // roof center
-                    [ 0, cabHeightSides, cabCornerRadius*3 ]                  // left side top
+                    [ cabWidth()+cabRoofOverhangSide*2, 0, 0 ],                 // right bottom
+                    [ cabWidth()+cabRoofOverhangSide*2, cabHeightSides(), cabCornerRadius*3 ], // right side top
+                    [ (cabWidth() / 4) * 3, cabHeightCenter(), cabCenterRadius ], // roof center
+                    [ (cabWidth() / 4), cabHeightCenter(), cabCenterRadius ],     // roof center
+                    [ 0, cabHeightSides(), cabCornerRadius*3 ]                  // left side top
                 ],
                 10));
             
@@ -438,11 +456,11 @@ module cabRoofPolygon()
             offset(delta = -cabSteelThickness() * 2) polygon(polyRound(
                 [
                     [ 0, 0, 0 ],                                              // left bottom
-                    [ cabWidth+cabRoofOverhangSide*2, 0, 0 ],                 // right bottom
-                    [ cabWidth+cabRoofOverhangSide*2, cabHeightSides, cabCornerRadius*3 ], // right side top
-                    [ (cabWidth / 4) * 3, cabHeightCenter, cabCenterRadius ], // roof center
-                    [ (cabWidth / 4), cabHeightCenter, cabCenterRadius ],     // roof center
-                    [ 0, cabHeightSides, cabCornerRadius*3 ]                  // left side top
+                    [ cabWidth()+cabRoofOverhangSide*2, 0, 0 ],                 // right bottom
+                    [ cabWidth()+cabRoofOverhangSide*2, cabHeightSides(), cabCornerRadius*3 ], // right side top
+                    [ (cabWidth() / 4) * 3, cabHeightCenter(), cabCenterRadius ], // roof center
+                    [ (cabWidth() / 4), cabHeightCenter(), cabCenterRadius ],     // roof center
+                    [ 0, cabHeightSides(), cabCornerRadius*3 ]                  // left side top
                 ],
                 10));
 
@@ -450,11 +468,11 @@ module cabRoofPolygon()
             translate([-cabRoofOverhangSide, 0, 0]){
                     polygon(polyRound([
                         [0, 0, 0],
-                        [cabWidth + cabRoofOverhangSide * 4, 0, 0],
-                        [cabWidth + cabRoofOverhangSide * 4, cabHeightSides - cabCornerRadius, 0],
-                        [0, cabHeightSides - cabCornerRadius, 0]
+                        [cabWidth() + cabRoofOverhangSide * 4, 0, 0],
+                        [cabWidth() + cabRoofOverhangSide * 4, cabHeightSides() - cabCornerRadius, 0],
+                        [0, cabHeightSides() - cabCornerRadius, 0]
                     ]));
-                    square([cabWidth + cabRoofOverhangSide*2 + cabSteelThickness()*4, cabHeightSides - cabCornerRadius], false);
+                    square([cabWidth() + cabRoofOverhangSide*2 + cabSteelThickness()*4, cabHeightSides() - cabCornerRadius], false);
             }   
         }
     }
@@ -463,15 +481,15 @@ module cabRoofPolygon()
 // draw the 2D outline shape of the nose when looking front-on
 module nosePolygon()
 {
-	archHeight = (noseHeightCenter - (noseHeightSides - noseCornerRadius));
-	noseCenterRadius = (((noseWidth / 2) * (noseWidth / 2)) / archHeight) + archHeight;
+	archHeight = (noseHeightCenter() - (noseHeightSides() - noseCornerRadius));
+	noseCenterRadius = (((noseWidth() / 2) * (noseWidth() / 2)) / archHeight) + archHeight;
 	polygon(polyRound(
 	    [
 		    [ 0, 0, 0 ],                                           // left bottom
-		    [ noseWidth, 0, 0 ],                                   // right bottom
-		    [ noseWidth, noseHeightSides, noseCornerRadius ],      // right side top
-		    [ (noseWidth / 2), noseHeightCenter, noseApexRadius ], // nose center
-		    [ 0, noseHeightSides, noseCornerRadius ]               // left side top
+		    [ noseWidth(), 0, 0 ],                                   // right bottom
+		    [ noseWidth(), noseHeightSides(), noseCornerRadius ],      // right side top
+		    [ (noseWidth() / 2), noseHeightCenter(), noseApexRadius ], // nose center
+		    [ 0, noseHeightSides(), noseCornerRadius ]               // left side top
 	    ],
 	    10));
 }
@@ -1536,36 +1554,36 @@ module drawHitches() {
 if(showCabFrame) union() {
 	// right front frame
 	translate([
-		cabWidth - cabSteelThickness() - (frameTimberHeight + (cabWidth - chassisWidth()) / 2),
-		cabLength - frameTimberWidth - cabSteelThickness(),
+		cabWidth() - cabSteelThickness() - (frameTimberHeight + (cabWidth() - chassisWidth()) / 2),
+		cabLength() - frameTimberWidth - cabSteelThickness(),
 		chassisHeight()
 	])
 	color(frameTimberColor)
-    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter ]);
+    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter() ]);
 	
 
 	// left front frame
 	translate([
-		-(cabWidth - chassisWidth()) / 2 + cabSteelThickness(), cabLength - frameTimberWidth - cabSteelThickness(),
+		-(cabWidth() - chassisWidth()) / 2 + cabSteelThickness(), cabLength() - frameTimberWidth - cabSteelThickness(),
 		chassisHeight()
 	])
 	color(frameTimberColor)
-    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter ]);
+    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter() ]);
 	
 
 	// right rear frame
 	translate([
-		cabWidth - (frameTimberHeight + (cabWidth - chassisWidth()) / 2) + -cabSteelThickness(), cabSteelThickness(),
+		cabWidth() - (frameTimberHeight + (cabWidth() - chassisWidth()) / 2) + -cabSteelThickness(), cabSteelThickness(),
 		chassisHeight()
 	])
 	color(frameTimberColor)
-    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter ]);
+    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter() ]);
 	
 
 	// left rear frame
-	translate([ -(cabWidth - chassisWidth()) / 2 + cabSteelThickness(), cabSteelThickness(), chassisHeight() ])
+	translate([ -(cabWidth() - chassisWidth()) / 2 + cabSteelThickness(), cabSteelThickness(), chassisHeight() ])
 	color(frameTimberColor)
-    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter ]);
+    cube([ frameTimberHeight, frameTimberWidth, cabHeightCenter() ]);
 	
 }
          
@@ -1574,25 +1592,25 @@ module drawCab(){
 // draw cab
 if(showCab) render() union() {
 
-    reportSize("Cab Roof Length with Overhangs", cabLength + cabRoofOverhangBack + cabRoofOverhangFront);
+    reportSize("Cab Roof Length with Overhangs", cabLength() + cabRoofOverhangBack + cabRoofOverhangFront);
     reportSize("Cab Roof Overhang Back", cabRoofOverhangBack);
     reportSize("Cab Roof Overhang Front", cabRoofOverhangFront);
 
     // draw the cab roof overhang
     difference() {
-        translate([ -(cabWidth - chassisWidth()) / 2, cabLength + cabRoofOverhangFront, chassisHeight() + cabHeightSides ])
+        translate([ -(cabWidth() - chassisWidth()) / 2, cabLength() + cabRoofOverhangFront, chassisHeight() + cabHeightSides() ])
         rotate([ 90, 0, 0 ])
         color(cabColor) 
-        linear_extrude(height = cabLength + cabRoofOverhangBack + cabRoofOverhangFront)
+        linear_extrude(height = cabLength() + cabRoofOverhangBack + cabRoofOverhangFront)
         cabRoofPolygon();
 
-        translate([ -(cabWidth - chassisWidth()) / 2, cabLength + cabRoofOverhangFront, chassisHeight() ])
+        translate([ -(cabWidth() - chassisWidth()) / 2, cabLength() + cabRoofOverhangFront, chassisHeight() ])
         rotate([ 90, 0, 0 ])
         color(cabColor) linear_extrude(height = cabRoofOverhangFront)
         offset(delta = -cabRoofOverhangFront ) 
         cabPolygon();
 
-        translate([ -(cabWidth - chassisWidth()) / 2, 0, chassisHeight() ])
+        translate([ -(cabWidth() - chassisWidth()) / 2, 0, chassisHeight() ])
         rotate([ 90, 0, 0 ])
         color(cabColor) linear_extrude(height = cabRoofOverhangFront)
         offset(delta = -cabRoofOverhangBack ) 
@@ -1603,24 +1621,24 @@ if(showCab) render() union() {
     difference() {
         difference() {
             // draw the cab with some extra length for the front roof overhang
-            translate([ -(cabWidth - chassisWidth()) / 2, cabLength, chassisHeight() ])
+            translate([ -(cabWidth() - chassisWidth()) / 2, cabLength(), chassisHeight() ])
             rotate([ 90, 0, 0 ])
-            color(cabColor) linear_extrude(height = cabLength)
+            color(cabColor) linear_extrude(height = cabLength())
             cabPolygon();
         }
 
         // hollow-out the cab
         if(hollowCab) {
-            translate([ -(cabWidth - chassisWidth()) / 2, cabLength - cabSteelThickness(), chassisHeight() ])
+            translate([ -(cabWidth() - chassisWidth()) / 2, cabLength() - cabSteelThickness(), chassisHeight() ])
             rotate([ 90, 0, 0 ])
-            linear_extrude(height = cabLength - cabSteelThickness() * 2)
+            linear_extrude(height = cabLength() - cabSteelThickness() * 2)
             offset(delta = -cabSteelThickness() )
             cabPolygon();
         }
 
         // draw left window
         translate([
-            -((cabWidth - chassisWidth()) / 2 ), cabLength - (leftWindowOffsetFront + leftWindowWidth),
+            -((cabWidth() - chassisWidth()) / 2 ), cabLength() - (leftWindowOffsetFront + leftWindowWidth),
             leftWindowOffsetBottom +
             chassisHeight()
         ])
@@ -1628,14 +1646,14 @@ if(showCab) render() union() {
 
 
         // cut left door hole
-        translate([ -(cabWidth - chassisWidth()) / 2, doorOffsetBack, chassisHeight() + doorOffsetBottom ])
+        translate([ -(cabWidth() - chassisWidth()) / 2, doorOffsetBack, chassisHeight() + doorOffsetBottom ])
         rotate([ 90, 0, 90 ])
         cuboid([ doorWidth, doorHeight, cabSteelThickness() ], anchor=[-1, -1, -1]);
 
         // draw right window
         translate([
-            -((cabWidth - chassisWidth()) / 2 - (cabWidth - cabSteelThickness())),
-            cabLength - (rightWindowOffsetFront + rightWindowWidth), rightWindowOffsetBottom +
+            -((cabWidth() - chassisWidth()) / 2 - (cabWidth() - cabSteelThickness())),
+            cabLength() - (rightWindowOffsetFront + rightWindowWidth), rightWindowOffsetBottom +
             chassisHeight()
         ])
         cuboid([ cabSteelThickness() + 0.001, rightWindowWidth, rightWindowHeight ], anchor=[-1, -1, -1]);
@@ -1643,7 +1661,7 @@ if(showCab) render() union() {
 
         // cut right door hole
         translate([ 
-            cabWidth - (cabWidth - chassisWidth()) / 2 - cabSteelThickness(), 
+            cabWidth() - (cabWidth() - chassisWidth()) / 2 - cabSteelThickness(), 
             doorOffsetBack, 
             chassisHeight() + doorOffsetBottom 
         ])
@@ -1655,7 +1673,7 @@ if(showCab) render() union() {
 
         // front centre window
         translate([
-            cabWidth / 2 - (cabWidth - chassisWidth()) / 2 - frontCenterWindowWidth / 2, cabLength,
+            cabWidth() / 2 - (cabWidth() - chassisWidth()) / 2 - frontCenterWindowWidth / 2, cabLength(),
             frontCenterWindowOffsetBottom +
             chassisHeight()
         ])
@@ -1670,8 +1688,8 @@ if(showCab) render() union() {
             [ 0, frontSideWindowHeightShort, frontSideWindowCornerRadius ]
         ];
         translate([
-            -((cabWidth - chassisWidth()) / 2 - frontSideWindowOffsetSide), 
-            cabLength,
+            -((cabWidth() - chassisWidth()) / 2 - frontSideWindowOffsetSide), 
+            cabLength(),
             chassisHeight() + (frontSideWindowOffsetBottom + chassisHeight()) - frontSideWindowHeightLong
         ])
         rotate([ 90, 0, 0 ])
@@ -1681,8 +1699,8 @@ if(showCab) render() union() {
 
         // front right window
         translate([
-            cabWidth - frontSideWindowOffsetSide - (cabWidth - chassisWidth()) / 2, 
-            cabLength,
+            cabWidth() - frontSideWindowOffsetSide - (cabWidth() - chassisWidth()) / 2, 
+            cabLength(),
             (chassisHeight() + frontSideWindowOffsetBottom + chassisHeight()) -
             frontSideWindowHeightLong
         ])
@@ -1699,7 +1717,7 @@ if(showCab) render() union() {
 
         // rear centre window
         translate([
-            cabWidth / 2 - (cabWidth - chassisWidth()) / 2 - frontCenterWindowWidth / 2, cabSteelThickness() ,
+            cabWidth() / 2 - (cabWidth() - chassisWidth()) / 2 - frontCenterWindowWidth / 2, cabSteelThickness() ,
             frontCenterWindowOffsetBottom +
             chassisHeight()
         ])
@@ -1714,7 +1732,7 @@ if(showCab) render() union() {
             [ 0, frontSideWindowHeightShort, frontSideWindowCornerRadius ]
         ];
         translate([
-            -((cabWidth - chassisWidth()) / 2 - frontSideWindowOffsetSide), cabSteelThickness(),
+            -((cabWidth() - chassisWidth()) / 2 - frontSideWindowOffsetSide), cabSteelThickness(),
             chassisHeight() + (frontSideWindowOffsetBottom + chassisHeight()) -
             frontSideWindowHeightLong
         ])
@@ -1724,7 +1742,7 @@ if(showCab) render() union() {
 
         // rear right window
         translate([
-            cabWidth - frontSideWindowOffsetSide - (cabWidth - chassisWidth()) / 2, cabSteelThickness(),
+            cabWidth() - frontSideWindowOffsetSide - (cabWidth() - chassisWidth()) / 2, cabSteelThickness(),
             (chassisHeight() + frontSideWindowOffsetBottom + chassisHeight()) -
             frontSideWindowHeightLong
         ])
@@ -1741,14 +1759,14 @@ if(showCab) render() union() {
     // draw the left door
     union() {
         difference() {
-            translate([ -(cabWidth - chassisWidth()) / 2 + cabSteelThickness(), doorOffsetBack, chassisHeight() + doorOffsetBottom ])
+            translate([ -(cabWidth() - chassisWidth()) / 2 + cabSteelThickness(), doorOffsetBack, chassisHeight() + doorOffsetBottom ])
             rotate([ 90, 0, 90 ])
             color(doorColor) 
             cuboid([ doorWidth, doorHeight, cabSteelThickness() ], anchor=[-1, -1, -1]);
             
             // cut the door window
             translate([
-                -(cabWidth - chassisWidth()) / 2 + cabSteelThickness(),
+                -(cabWidth() - chassisWidth()) / 2 + cabSteelThickness(),
                 (doorWidth - doorWindowWidth) / 2 + doorOffsetBack, chassisHeight() +
                 doorWindowOffsetBottom
             ])
@@ -1759,7 +1777,7 @@ if(showCab) render() union() {
         // draw the door handle
         if(modelSize != SCALE_3D_PRINT && modelSize != SCALE_25)
         translate([
-            -(cabWidth - chassisWidth()) / 2 - doorHandleLength + cabSteelThickness(), doorOffsetBack + doorHandleOffsetBack, chassisHeight() +
+            -(cabWidth() - chassisWidth()) / 2 - doorHandleLength + cabSteelThickness(), doorOffsetBack + doorHandleOffsetBack, chassisHeight() +
             doorHandleOffsetBottom
         ])
         rotate([ 90, 0, 90 ])
@@ -1772,7 +1790,7 @@ if(showCab) render() union() {
     union() {
         difference() {
             translate([ 
-                cabWidth - (cabWidth - chassisWidth()) / 2 - cabSteelThickness() * 2, 
+                cabWidth() - (cabWidth() - chassisWidth()) / 2 - cabSteelThickness() * 2, 
                 doorOffsetBack, 
                 chassisHeight() + doorOffsetBottom 
             ])
@@ -1781,7 +1799,7 @@ if(showCab) render() union() {
 
             // cut the door window
             translate([
-                cabWidth - (cabWidth - chassisWidth()) / 2 - cabSteelThickness() * 2,
+                cabWidth() - (cabWidth() - chassisWidth()) / 2 - cabSteelThickness() * 2,
                 (doorWidth - doorWindowWidth) / 2 + doorOffsetBack, chassisHeight() +
                 doorWindowOffsetBottom
             ])
@@ -1792,7 +1810,7 @@ if(showCab) render() union() {
         // draw the door handle
         if(modelSize != SCALE_3D_PRINT && modelSize != SCALE_25)
         translate([
-            cabWidth - (cabWidth - chassisWidth()) / 2 - cabSteelThickness(), doorOffsetBack + doorHandleOffsetBack,
+            cabWidth() - (cabWidth() - chassisWidth()) / 2 - cabSteelThickness(), doorOffsetBack + doorHandleOffsetBack,
             chassisHeight() +
             doorHandleOffsetBottom
         ])
@@ -1816,18 +1834,18 @@ if(showNose) render() union() {
 		union() {
 
 			// create solid nose
-			translate([ (chassisWidth() - noseWidth) / 2, cabLength + noseLength, chassisHeight() ])
+			translate([ (chassisWidth() - noseWidth()) / 2, cabLength() + noseLength(), chassisHeight() ])
 			rotate([ 90, 0, 0 ])
-			color(noseColor) linear_extrude(height = noseLength)
+			color(noseColor) linear_extrude(height = noseLength())
 			nosePolygon();
             
             if(showNosePipes()) {
 
                 // create air intake
                 translate([
-                    (chassisWidth() - noseWidth) / 2 + noseWidth - noseAirIntakeDiameter - noseAirIntakeOffsetRight,
-                    noseLength + cabLength - noseAirIntakeOffsetFront, 
-                    noseHeightCenter + chassisHeight() - 20
+                    (chassisWidth() - noseWidth()) / 2 + noseWidth() - noseAirIntakeDiameter - noseAirIntakeOffsetRight,
+                    noseLength() + cabLength() - noseAirIntakeOffsetFront, 
+                    noseHeightCenter() + chassisHeight() - 20
                 ])
                 rotate([ 0, 0, 0 ])
                 difference() {
@@ -1854,9 +1872,9 @@ if(showNose) render() union() {
 
                 // create gas input
                 translate([
-                    (chassisWidth() - noseWidth) / 2 + noseWidth - noseFuelInputDiameter - noseFuelInputOffsetRight,
-                    noseLength + cabLength - noseFuelInputOffsetFront, 
-                    noseHeightCenter + chassisHeight() - 20
+                    (chassisWidth() - noseWidth()) / 2 + noseWidth() - noseFuelInputDiameter - noseFuelInputOffsetRight,
+                    noseLength() + cabLength() - noseFuelInputOffsetFront, 
+                    noseHeightCenter() + chassisHeight() - 20
                 ])
                 rotate([ 0, 0, 0 ])
                 difference() {
@@ -1871,8 +1889,8 @@ if(showNose) render() union() {
 
                 // create exhaust
                 translate([
-                    (chassisWidth() - noseWidth) / 2 + noseExhaustOffsetLeft, cabLength + noseExhaustOffsetBack,
-                    noseHeightCenter + chassisHeight() - 20
+                    (chassisWidth() - noseWidth()) / 2 + noseExhaustOffsetLeft, cabLength() + noseExhaustOffsetBack,
+                    noseHeightCenter() + chassisHeight() - 20
                 ])
                 rotate([ 0, 0, 0 ])
                 difference() {
@@ -1890,16 +1908,16 @@ if(showNose) render() union() {
 
 		// hollow-out the nose
 		if(hollowNose)
-        translate([ (chassisWidth() - noseWidth) / 2, cabLength + noseLength - noseSteelThickness(), chassisHeight() ])
+        translate([ (chassisWidth() - noseWidth()) / 2, cabLength() + noseLength() - noseSteelThickness(), chassisHeight() ])
         rotate([ 90, 0, 0 ])
-        linear_extrude(height = noseLength - noseSteelThickness() * 2)
+        linear_extrude(height = noseLength() - noseSteelThickness() * 2)
         offset(delta = -noseSteelThickness() * 2)
         nosePolygon();
         
         // cut front engine bay hole
         translate([
-            ((chassisWidth() - noseWidth) / 2) + ((noseWidth - noseFrontWindowWidth) / 2), 
-            (noseLength + cabLength) - (noseSteelThickness()),
+            ((chassisWidth() - noseWidth()) / 2) + ((noseWidth() - noseFrontWindowWidth) / 2), 
+            (noseLength() + cabLength()) - (noseSteelThickness()),
             chassisHeight()
         ])
         cube([ noseFrontWindowWidth, noseSteelThickness(), noseFrontWindowHeight ]);
@@ -1908,14 +1926,14 @@ if(showNose) render() union() {
 		if(hollowNose){
             // cut left engine bay hole
             translate([
-                (chassisWidth() - noseWidth) / 2 - noseSteelThickness(),
-                (cabLength + noseLength - noseDoorWidth * 2 - noseDoorOffsetFront * 2 + noseDoorFrameWidth), chassisHeight() +
+                (chassisWidth() - noseWidth()) / 2 - noseSteelThickness(),
+                (cabLength() + noseLength() - noseDoorWidth * 2 - noseDoorOffsetFront * 2 + noseDoorFrameWidth), chassisHeight() +
                 noseDoorFrameWidth
             ])
             rotate([ 90, 0, 90 ])
             color(noseDoorColor) 
             cuboid([
-                noseLength - noseDoorFrameWidth * 2, 
+                noseLength() - noseDoorFrameWidth * 2, 
                 noseDoorHeight - noseDoorFrameWidth * 2,
                 noseSteelThickness()
             ],
@@ -1923,14 +1941,14 @@ if(showNose) render() union() {
 
             // cut right engine bay hole
             translate([
-                (chassisWidth() - noseWidth) / 2 + noseWidth - chassisSteelThickness(),
-                (cabLength + noseLength - noseDoorWidth * 2 - noseDoorOffsetFront * 2 + noseDoorFrameWidth), chassisHeight() +
+                (chassisWidth() - noseWidth()) / 2 + noseWidth() - chassisSteelThickness(),
+                (cabLength() + noseLength() - noseDoorWidth * 2 - noseDoorOffsetFront * 2 + noseDoorFrameWidth), chassisHeight() +
                 noseDoorFrameWidth
             ])
             rotate([ 90, 0, 90 ])
             color(noseDoorColor) 
             cuboid([
-                noseLength - noseDoorFrameWidth * 2, 
+                noseLength() - noseDoorFrameWidth * 2, 
                 noseDoorHeight - noseDoorFrameWidth * 2,
                 noseSteelThickness() * 3
             ], anchor=[-1, -1, -1]);
@@ -1942,8 +1960,8 @@ if(showNose) render() union() {
     union() {
         // draw grille border
         translate([
-            ( (chassisWidth()-noseWidth) / 2 + (noseWidth-noseFrontGrilleWidth) / 2 ),
-            cabLength + noseLength - noseFrontGrilleThickness + noseFrontGrilleProtrusionFront,
+            ( (chassisWidth()-noseWidth()) / 2 + (noseWidth()-noseFrontGrilleWidth) / 2 ),
+            cabLength() + noseLength() - noseFrontGrilleThickness + noseFrontGrilleProtrusionFront,
             chassisHeight()
         ])
         difference() {
@@ -1956,8 +1974,8 @@ if(showNose) render() union() {
         // draw louvre grille
         translate([0, 0, 0])
         translate([
-            (chassisWidth()-noseWidth)/2 + noseFrontGrilleWidth/2 + (noseWidth-noseFrontGrilleWidth)/2, 
-            cabLength+noseLength - noseFrontGrilleThickness + noseFrontGrilleProtrusionFront + noseFrontGrilleLouvreWidth/2, 
+            (chassisWidth()-noseWidth())/2 + noseFrontGrilleWidth/2 + (noseWidth()-noseFrontGrilleWidth)/2, 
+            cabLength()+noseLength() - noseFrontGrilleThickness + noseFrontGrilleProtrusionFront + noseFrontGrilleLouvreWidth/2, 
             chassisHeight() + noseFrontGrilleLouvreWidth/2 + noseFrontGrilleBorderWidth
         ]){
             rotate([0, -90, 0])
@@ -1967,8 +1985,8 @@ if(showNose) render() union() {
 
 	// draw the left front door
 	translate([
-		(chassisWidth() - noseWidth) / 2 - noseSteelThickness(),
-		(cabLength + noseLength - noseDoorWidth - noseDoorOffsetFront),
+		(chassisWidth() - noseWidth()) / 2 - noseSteelThickness(),
+		(cabLength() + noseLength() - noseDoorWidth - noseDoorOffsetFront),
 		chassisHeight()
 	])
 	rotate([ 90, 0, 90 ])
@@ -1976,8 +1994,8 @@ if(showNose) render() union() {
 
 	// draw the left rear door
 	translate([
-		(chassisWidth() - noseWidth) / 2 - noseSteelThickness(),
-		(cabLength + noseLength - noseDoorWidth * 2 - noseDoorOffsetFront * 2),
+		(chassisWidth() - noseWidth()) / 2 - noseSteelThickness(),
+		(cabLength() + noseLength() - noseDoorWidth * 2 - noseDoorOffsetFront * 2),
 		chassisHeight()
 	])
 	rotate([ 90, 0, 90 ])
@@ -1985,7 +2003,7 @@ if(showNose) render() union() {
 
 	// draw the right front door
 	translate([
-		noseWidth + (chassisWidth() - noseWidth) / 2 + noseSteelThickness(), (cabLength + noseLength - noseDoorOffsetFront),
+		noseWidth() + (chassisWidth() - noseWidth()) / 2 + noseSteelThickness(), (cabLength() + noseLength() - noseDoorOffsetFront),
 		chassisHeight()
 	])
 	rotate([ 90, 0, -90 ])
@@ -1993,8 +2011,8 @@ if(showNose) render() union() {
 
 	// draw the right rear door
 	translate([
-		noseWidth + (chassisWidth() - noseWidth) / 2 + noseSteelThickness(),
-		(cabLength + noseLength - noseDoorWidth - noseDoorOffsetFront * 2),
+		noseWidth() + (chassisWidth() - noseWidth()) / 2 + noseSteelThickness(),
+		(cabLength() + noseLength() - noseDoorWidth - noseDoorOffsetFront * 2),
 		chassisHeight()
 	])
 	rotate([ 90, 0, -90 ])
