@@ -11,14 +11,24 @@ show_lid = false;
 show_case = true;
 show_nut_holder = false;
 show_square_shaft_holder = true;
+show_supports = true;
+show_logo = true;
+
+support_thickness = 1.2;
+support_offset = 0.8;
 
 // the protrusions that hold the lid in place
 mount_lid_clip_dia = 1.4;
 
 // size of the magnet
-magnet_outer_dia = 56.5;
-magnet_inner_dia = 20.5;
-magnet_thickness = 12.5;
+// magnet_outer_dia = 56.5;
+magnet_outer_dia = 60.5;
+
+// magnet_inner_dia = 20.5;
+magnet_inner_dia = 22;
+
+// magnet_thickness = 12.5;
+magnet_thickness = 12;
 
 // thickness of the case
 case_thickness = 2;
@@ -56,11 +66,16 @@ nut_holder_size = 8.6;
 // how thick is the tab holding the nut
 nut_holder_thickness = 4;
 
-square_shaft_thickness = 19;
-square_shaft_width = 25;
+square_shaft_height = 21;
+square_shaft_width = 28;
 square_shaft_length = 100;
+square_shaft_thickness = 12;
 
-
+logo_text = "Go Pro";
+logo_size = 20;
+logo_depth = 1;
+logo_offset_top = 15;
+logo_font = "Ubuntu Sans:Bold";
 
 
 // colors (for render & preview)
@@ -116,20 +131,41 @@ if(show_case) {
     render()
     difference() {
 
-        union() {
-            // draw the overall shell
-            cylinder(h=overall_height, d=overall_dia, center=false);
-            
-            if(show_square_shaft_holder) {
-                translate([magnet_outer_dia / 2 + case_tolerance, -square_shaft_length/2, 0])
-                difference () {
-                    cube([square_shaft_width + case_thickness * 2 + case_tolerance * 2, square_shaft_length, square_shaft_thickness + case_thickness + case_tolerance], center=false);
+        
+        if(show_square_shaft_holder) {
+        
+            union() {
+
+                difference() {
+                    hull () {
+                        // draw the overall shell
+                        cylinder(h=overall_height, d=overall_dia, center=false);
+
+                        translate([magnet_outer_dia / 2 + case_tolerance, -square_shaft_length/2, 0])
+                        cube([square_shaft_width + square_shaft_thickness * 2 + case_tolerance * 2, square_shaft_length, square_shaft_height + square_shaft_thickness + case_tolerance], center=false);
+
+                    }
                     
-                    translate([case_thickness, 0, 0])
-                    cube([square_shaft_width + case_tolerance * 2, square_shaft_length, square_shaft_thickness + case_tolerance]);
+                    // carve-off hull overhang
+                    translate([0, 0, overall_height])
+                    cylinder(h=overall_height, d=overall_dia - case_thickness * 2, center=false);
+                    
+                    // carve-out the square shaft cavity
+                    translate([magnet_outer_dia / 2 + case_tolerance + square_shaft_thickness, -square_shaft_length/2, 0])
+                        cube([square_shaft_width + support_offset * 2, square_shaft_length, square_shaft_height + case_tolerance]);
+                
                 }
+                
+                if(show_supports) {
+                    // draw the support
+                    translate([magnet_outer_dia / 2 + case_tolerance + square_shaft_thickness + support_offset, -square_shaft_length/2, square_shaft_height + case_tolerance - support_thickness - support_offset])
+                        cube([square_shaft_width, square_shaft_length, support_thickness]);
+                }
+
             }
             
+        } else {
+            cylinder(h=overall_height, d=overall_dia, center=false);
         }
     
         // carve-out inner shell
@@ -145,8 +181,17 @@ if(show_case) {
         translate([0, -overall_dia/2 / 2, 0])
         cylinder(h=case_floor_thickness, d=case_bottom_hole_dia, center=false);
 
-    }
 
+        // print the logo
+        if(show_logo) {
+            logo_z = ((overall_height > square_shaft_height + square_shaft_thickness + case_tolerance) ? overall_height : square_shaft_height + square_shaft_thickness + case_tolerance);
+            translate([magnet_outer_dia/2 + logo_offset_top, 0, logo_z - logo_depth])
+            rotate([0, 0, 90])
+            linear_extrude(height=logo_depth)
+            text(logo_text, size=logo_size, halign="center", valign="top", font=logo_font);
+        }
+
+    }
     // draw the lid clips
     color(case_color)
     translate([0, overall_dia/2 - case_thickness - case_tolerance / 2, overall_height - mount_lid_clip_dia / 2])
