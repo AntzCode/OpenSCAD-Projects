@@ -90,5 +90,6 @@ Specialized tool for safely removing motor brush caps on brushed DC motors for m
 
 ## Other things
 
-- [Brackets for mounting JK BMS (JK-BD6A24S-10PD)](./Electronics%20Protective%20Cases/JKBMS/)
+- [Brackets for mounting JK BMS (JK-BD6A24S-10PD)](./Electronics%20Protective%20Cases/JKBMS/)  
+- [Mosfet Jig](./Tools/MosfetJig/README.md)
 
