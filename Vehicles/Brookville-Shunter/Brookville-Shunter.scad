@@ -684,6 +684,9 @@ module hitchBlock(){
     }
 }
 
+
+
+
 module drawPedestal() {
 
     _pedestalPrismoidOppositeLength = ((pedestalWidthTop()-pedestalWidth())/2);
@@ -694,14 +697,28 @@ module drawPedestal() {
     translate([
         0, 
         -((pedestalWidth() - journalBlockWidth())/2), 
-        -pedestalHeight() + journalBlockSuspensionTravelDistance() + wheelHoleHeight
+        pedestalOffsetZ()
     ]) {
         difference() {
             // create the block that will be milled into the pedestal bracket
             union() {
-                prismoid(size1=[pedestalThickness(), pedestalWidth()], size2=[pedestalThickness(), pedestalWidthTop()], h=pedestalHeight(), rounding=pedestalEdgeRadius(), anchor=[-1, -1, -1]);
+                *prismoid(size1=[pedestalThickness(), pedestalWidth()], size2=[pedestalThickness(), pedestalWidthTop()], h=pedestalHeight(), rounding=pedestalEdgeRadius(), anchor=[-1, -1, -1]);
 
-                *cuboid([pedestalThickness(), pedestalWidth(), pedestalHeight() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL);
+                // simple cuboid
+                *cuboid([pedestalThickness(), pedestalWidth(), pedestalHeight() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL, chamfer=3);
+                
+                // three piece cuboid
+                
+                // outer face
+                cuboid([pedestalBraceThickness(), pedestalWidth(), pedestalHeight() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL, chamfer=pedestalBraceThickness()/6);
+
+                // inner face
+                translate([pedestalBraceThickness(), pedestalBraceDepth(), pedestalBraceDepth()])
+                cuboid([pedestalThickness() - pedestalBraceThickness()*2, pedestalWidth() - pedestalBraceDepth() * 2, pedestalHeight() - pedestalBraceDepth() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL, chamfer=0);
+
+                // center block
+                translate([pedestalThickness() - pedestalBraceThickness(), 0, 0])
+                cuboid([pedestalBraceThickness(), pedestalWidth(), pedestalHeight() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL, chamfer=pedestalBraceThickness()/6);
                 
                 // right top wedge
                 *translate([pedestalThickness(), 0, pedestalHeight() + journalBlockSuspensionTravelDistance()])
@@ -721,7 +738,7 @@ module drawPedestal() {
             }
 
             // create the block that is subtracted for the journal block
-            translate([0, (pedestalWidth() - journalBlockWidth())/2 - tolerance()/2, pedestalHeight() - journalBlockHeight() - journalBlockSuspensionTravelDistance()]) 
+            translate([0, (pedestalWidth() - journalBlockWidth())/2 - tolerance()/2, pedestalCutoutOffsetZ()]) 
             cuboid([ pedestalThickness(), journalBlockWidth() + tolerance(), journalBlockHeight() + journalBlockSuspensionTravelDistance()],  anchor=[-1, -1, -1]); 
             
             // round-off the bottom-left corner
@@ -773,11 +790,11 @@ module drawPedestal() {
         // SLIDE RAILS FOR SUSPENSION
 
         // Channel left
-        translate([pedestalThickness() / 2 - journalBlockChannelWidth()/2, (pedestalWidth() - journalBlockWidth())/2 - tolerance()/2, pedestalHeight() - journalBlockHeight() - journalBlockSuspensionTravelDistance()]) 
+        translate([pedestalThickness() / 2 - journalBlockChannelWidth()/2, (pedestalWidth() - journalBlockWidth())/2 - tolerance()/2, pedestalCutoutOffsetZ()]) 
         cuboid([journalBlockChannelHeight(), journalBlockChannelWidth(), journalBlockHeight() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL);
         
         // Channel right
-        translate([pedestalThickness() / 2 - journalBlockChannelWidth()/2, pedestalWidth() - ((pedestalWidth() - journalBlockWidth())/2 - tolerance()/2 + journalBlockChannelHeight()), pedestalHeight() - journalBlockHeight() - journalBlockSuspensionTravelDistance()]) 
+        translate([pedestalThickness() / 2 - journalBlockChannelWidth()/2, pedestalWidth() - ((pedestalWidth() - journalBlockWidth())/2 - tolerance()/2 + journalBlockChannelHeight()), pedestalCutoutOffsetZ()]) 
         cuboid([journalBlockChannelHeight(), journalBlockChannelWidth(), journalBlockHeight() + journalBlockSuspensionTravelDistance()], anchor=[-1, -1, -1], edges=EDGES_ALL);
     }
     
@@ -795,8 +812,7 @@ module journalAssembly(){
     difference(){ 
 
         // JOURNAL BLOCK
-        translate([0, 0, 10])
-        translate([0, 0, (-pedestalHeight() - journalBlockSuspensionTravelDistance() + wheelHoleHeight) + (pedestalHeight()-journalBlockHeight())]){
+        translate([0, 0, journalBlockOffsetZ()]){
             rotate([90,0,90]){
 
                 if(showJournalBlocks) {
@@ -941,12 +957,12 @@ module journalAssembly(){
                             // create the disc
                             color(bearingCapColor)
                             translate([journalBlockWidth()/2, journalBlockHeight()/2, -bearingCapPlateThickness()])
-                            cyl(l=bearingCapPlateThickness(), d=bearingCapPlateDiameter(), rounding1=bearingCapPlateThickness()/2, anchor=[0,0,-1]);
+                            cyl(l=bearingCapPlateThickness(), d=bearingCapPlateDiameter(), rounding1=bearingCapPlateRoundness(), anchor=[0,0,-1]);
                             
                             if(showBearingCapBolts && !isModelScale()){
 
                                 // draw the bolts
-                                color(bearingCapBoltColor)
+                                
                                 translate([journalBlockWidth()/2, journalBlockHeight()/2, 0])
                                 for(i=[0:60:360]){
                                     rotate(i, [0, 0, 1]){
@@ -957,6 +973,7 @@ module journalAssembly(){
                                                 0,
                                                 -(bearingCapBoltThickness() + bearingCapBoltWasherThickness() + bearingCapPlateThickness())
                                             ]){
+                                                color(bearingCapBoltColor)
                                                 cylinder(d=bearingCapBoltSize(), h=bearingCapBoltThickness() + bearingCapBoltWasherThickness(), $fn=6, center=false);
                                             }
 
@@ -966,6 +983,7 @@ module journalAssembly(){
                                                 0,
                                                 -(bearingCapBoltWasherThickness() + bearingCapPlateThickness())
                                             ]){
+                                                color(bearingCapBoltWasherColor)
                                                 cylinder(d=bearingCapBoltWasherDiameter(), h=bearingCapBoltWasherThickness(), center=false);
                                             }
 
@@ -2027,7 +2045,7 @@ module drawWheels() {
 
 
 // draw wheels
-translate([0, 0, -journalBoxOffsetY()]) union() {
+translate([0, 0, axleCenterZ()]) union() {
 
     // rear axle
     if(showAxles)

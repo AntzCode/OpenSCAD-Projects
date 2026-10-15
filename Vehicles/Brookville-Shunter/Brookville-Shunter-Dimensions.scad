@@ -422,6 +422,7 @@ journalBlockBearingOuterThicknessOrig = 20;
 bearingCapColor = "#475458";
 bearingCapCenterColor = "#597175";
 bearingCapBoltColor = "#6e797e";
+bearingCapBoltWasherColor = "#5a676a";
 bearingCapBoltDiameterOrig = 22;
 bearingCapBoltLengthOrig = 140;
 bearingCapBoltOffsetOuterEdgeOrig = 32;
@@ -459,7 +460,7 @@ function pedestalWidthTop() =
 
 // PEDESTAL HEIGHT
 function pedestalHeight() =
-    modelSize == SCALE_7_INCH ? 100 :
+    modelSize == SCALE_7_INCH ? 64 :
     modelSize == SCALE_5_INCH ? pedestalHeightOrig / modelScale() :
     modelSize == SCALE_3D_PRINT ? pedestalHeightOrig / modelScale() :
     modelSize == SCALE_25 ? pedestalHeightOrig / modelScale() : 
@@ -472,6 +473,9 @@ function pedestalThickness() =
     modelSize == SCALE_3D_PRINT ? 4 :
     modelSize == SCALE_25 ? 3 : 
     pedestalThicknessOrig;
+
+function pedestalBraceThickness() = 6;
+function pedestalBraceDepth() = 7;
 
 // PEDESTAL EDGE RADIUS   
 function pedestalEdgeRadius() =
@@ -564,7 +568,7 @@ function pedestalMountBracketBoltHoleSlotLength() =
 
 // SUSPENSION TRAVEL DISTANCE
 function journalBlockSuspensionTravelDistance() =
-    modelSize == SCALE_7_INCH ? 12 :
+    modelSize == SCALE_7_INCH ? 8 :
     modelSize == SCALE_5_INCH ? 8 :
     modelSize == SCALE_3D_PRINT ? 2 :
     modelSize == SCALE_25 ? 2 : 
@@ -626,8 +630,30 @@ function journalBlockChannelHeight() =
     modelSize == SCALE_25 ? 0 : 
     journalBlockChannelHeightOrig;
 
-function journalBoxOffsetY() = 
-    (pedestalHeight() - (pedestalHeight() - (journalBlockHeight() + journalBlockSuspensionTravelDistance()))) - journalBlockHeight();
+// JOURNAL ASSEMBLY VERTICAL LAYOUT (single chain: pedestal -> cutout -> journal block -> axle)
+
+// pedestal is (pedestalHeight + travel) tall, top flush with the mount bracket underside (wheelHoleHeight).
+// cutout is (journalBlockHeight + travel) tall, below a fixed top web; the remainder is the floor,
+// so travel only lengthens the cutout and never eats into the web or floor.
+
+// solid web between the top of the cutout and the top of the pedestal (where the mount bolts go)
+function pedestalTopWebThickness() = 0;
+
+// pedestal base height (relative to chassis bottom)
+function pedestalOffsetZ() =
+    wheelHoleHeight - (pedestalHeight() + journalBlockSuspensionTravelDistance());
+
+// journal block cutout floor (relative to pedestal base) - floor thickness = pedestalHeight - journalBlockHeight - web
+function pedestalCutoutOffsetZ() =
+    pedestalHeight() - journalBlockHeight() - pedestalTopWebThickness();
+
+// journal block base height, resting on the cutout floor (relative to chassis bottom)
+function journalBlockOffsetZ() =
+    pedestalOffsetZ() + pedestalCutoutOffsetZ();
+
+// axle / bearing centre height (relative to chassis bottom)
+function axleCenterZ() =
+    journalBlockOffsetZ() + journalBlockHeight() / 2;
 
 // JOURNAL BLOCK WIDTH
 function journalBlockWidth() =
@@ -639,7 +665,7 @@ function journalBlockWidth() =
 
 // JOURNAL BLOCK HEIGHT
 function journalBlockHeight() =
-    modelSize == SCALE_7_INCH ? 76 :
+    modelSize == SCALE_7_INCH ? 50 :
     modelSize == SCALE_5_INCH ? journalBlockHeightOrig / modelScale() :
     modelSize == SCALE_3D_PRINT ? journalBlockHeightOrig / modelScale() :
     modelSize == SCALE_25 ? journalBlockHeightOrig / modelScale() : 
@@ -711,7 +737,7 @@ function journalBlockBearingInnerThickness() =
 
 // BEARING CAP PLATE DIAMETER (outer plate)
 function bearingCapPlateDiameter() =
-    modelSize == SCALE_7_INCH ? 70 :
+    modelSize == SCALE_7_INCH ? 48 :
     modelSize == SCALE_5_INCH ? 5 :
     modelSize == SCALE_3D_PRINT ? 7 :
     modelSize == SCALE_25 ? 0 : 
@@ -719,7 +745,15 @@ function bearingCapPlateDiameter() =
 
 // BEARING CAP PLATE THICKNESS (outer plate)
 function bearingCapPlateThickness() =
-    modelSize == SCALE_7_INCH ? 5 :
+    modelSize == SCALE_7_INCH ? 4 :
+    modelSize == SCALE_5_INCH ? 5 :
+    modelSize == SCALE_3D_PRINT ? 1 :
+    modelSize == SCALE_25 ? 1 : 
+    bearingCapPlateThicknessOrig;
+
+// BEARING CAP PLATE ROUNDNESS (outer plate)
+function bearingCapPlateRoundness() =
+    modelSize == SCALE_7_INCH ? 1 :
     modelSize == SCALE_5_INCH ? 5 :
     modelSize == SCALE_3D_PRINT ? 1 :
     modelSize == SCALE_25 ? 1 : 
@@ -743,7 +777,7 @@ function bearingCapProtrusion() =
 
 // BEARING CAP ROUNDNESS (center cap)
 function bearingCapCornerRadius() =
-    modelSize == SCALE_7_INCH ? 5 :
+    modelSize == SCALE_7_INCH ? 1 :
     modelSize == SCALE_5_INCH ? 5 :
     modelSize == SCALE_3D_PRINT ? 0.5 :
     modelSize == SCALE_25 ? 0 : 
@@ -751,7 +785,7 @@ function bearingCapCornerRadius() =
 
 // BEARING CAP BOLT DIAMETER (size of hole for bolt to go through)
 function bearingCapBoltDiameter() =
-    modelSize == SCALE_7_INCH ? 5 :
+    modelSize == SCALE_7_INCH ? 3.8 :
     modelSize == SCALE_5_INCH ? 5 :
     modelSize == SCALE_3D_PRINT ? 0 :
     modelSize == SCALE_25 ? 0 : 
@@ -759,8 +793,8 @@ function bearingCapBoltDiameter() =
 
 // BEARING CAP BOLT HEAD SIZE (size of spanner)
 function bearingCapBoltSize() =
-    modelSize == SCALE_7_INCH ? 8 :
-    modelSize == SCALE_5_INCH ? 8 :
+    modelSize == SCALE_7_INCH ? 6.4 :
+    modelSize == SCALE_5_INCH ? 7 :
     modelSize == SCALE_3D_PRINT ? 0 :
     modelSize == SCALE_25 ? 0 : 
     bearingCapBoltSizeOrig;
@@ -768,7 +802,7 @@ function bearingCapBoltSize() =
 // BEARING CAP BOLT HEAD HEIGHT (how far the bolt head protrudes from the surface)
 //    (washer is additional to this - subtract washer thickness if using flanged bolt)
 function bearingCapBoltThickness() =
-    modelSize == SCALE_7_INCH ? 4.2 :
+    modelSize == SCALE_7_INCH ? 2.8 :
     modelSize == SCALE_5_INCH ? 4 :
     modelSize == SCALE_3D_PRINT ? 0 :
     modelSize == SCALE_25 ? 0 : 
@@ -776,7 +810,7 @@ function bearingCapBoltThickness() =
 
 // BEARING CAP BOLT THREAD LENGTH (excluding head thickness)
 function bearingCapBoltLength() =
-    modelSize == SCALE_7_INCH ? 25 :
+    modelSize == SCALE_7_INCH ? 20 :
     modelSize == SCALE_5_INCH ? 25 :
     modelSize == SCALE_3D_PRINT ? 0 :
     modelSize == SCALE_25 ? 0 : 
@@ -784,7 +818,7 @@ function bearingCapBoltLength() =
 
 // BEARING CAP BOLT WASHER DIAMETER
 function bearingCapBoltWasherDiameter() =
-    modelSize == SCALE_7_INCH ? 11.8 :
+    modelSize == SCALE_7_INCH ? 7 :
     modelSize == SCALE_5_INCH ? 4 :
     modelSize == SCALE_3D_PRINT ? 0 :
     modelSize == SCALE_25 ? 0 : 
@@ -800,7 +834,7 @@ function bearingCapBoltWasherThickness() =
 
 // BEARING CAP BOLT OFFSET OUTER EDGE
 function bearingCapBoltOffsetOuterEdge() =
-    modelSize == SCALE_7_INCH ? 2 :
+    modelSize == SCALE_7_INCH ? -2 :
     modelSize == SCALE_5_INCH ? 4 :
     modelSize == SCALE_3D_PRINT ? 0 :
     modelSize == SCALE_25 ? 0 : 
