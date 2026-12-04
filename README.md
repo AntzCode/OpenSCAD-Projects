@@ -53,6 +53,17 @@ range of input voltage. 5v at 3A max output.
 - DC Input: 6V - 40V
 - DC Output: 5V / 3A (MAX)(With Identification resistance for Apple)
 
+## Shield for TP-Link Dome Camera
+
+![Render: Shield for TP-Link C250 dome camera](./Electronics%20Protective%20Cases/TPLink-C250-Shield/Renders/C250-Shield.png)
+
+A two-part shield for the TP-Link C250 pan/tilt dome camera. Screw the base plate on first, mount the camera on it, then click the shell over the base plate, where it is held by friction.
+
+- 2mm shell, designed to be cut down and filed to the shape you need
+- Lens window sized from the camera's field of view (88° H x 46° V), with adjustable pan and tilt allowance
+- Base plate matches the camera's mounting holes (3 x 6mm, 84.5mm apart) with a 25mm cable hole
+- Fit-test piece for tuning the click fit before printing the full shell
+
 ## XTR-Street 2 LED Mount
 
 Custom mount for rear-facing LED lights on Blade-Z XTR Street II e-scooter
